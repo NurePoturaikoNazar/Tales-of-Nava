@@ -4,57 +4,56 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-using Nav_sprint;
+using Nava_sprint.Cards;
 using System;
 
 public class CardView : MonoBehaviour
 {
-    public Card cardData;
+    private CardData _cardData;
 
-    public Image cardArtImage;
-    public Image cardFactionBackground;
-
-    public TextMeshProUGUI cardNameText;
-
-    public TextMeshProUGUI cardHealthText;
-
-    public TextMeshProUGUI cardDamageText;
-
-    public TextMeshProUGUI cardManaCostText;
-
-    public Image [] typeImages;
-    public Image [] rangeImages;
+    [SerializeField] private Image cardArtImage;
+    [SerializeField] private Image cardFactionBackground; 
+    [SerializeField] private TextMeshProUGUI cardNameText;
+    [SerializeField] private TextMeshProUGUI cardHealthText;
+    [SerializeField] private TextMeshProUGUI cardDamageText;
+    [SerializeField] private TextMeshProUGUI cardManaCostText;
+    [SerializeField] private Image [] typeImages;
+    [SerializeField] private Image [] rangeImages; //bool
     
-    void Start()
+    public virtual void Initialize(CardInstance cardData)
     {
+        if (cardData == null || !cardData.Data)
+        {
+            return;
+        }
+
+        _cardData = cardData.Data;
         UpdateCardView();
-
-
-    } 
+    }
 
     public void UpdateCardView(){
         
         // update card stats
-        cardNameText.text = cardData.cardName;
-        cardHealthText.text = cardData.cardHealth.ToString();
-        cardDamageText.text = cardData.cardDamage.ToString();
-        cardManaCostText.text = cardData.cardManaCost.ToString();
+        cardNameText.text = _cardData.cardName;
+        cardHealthText.text = _cardData.cardHealth.ToString();
+        cardDamageText.text = _cardData.cardDamage.ToString();
+        cardManaCostText.text = _cardData.cardManaCost.ToString();
 
-        // update mathing card background color based on card faction
-        cardFactionBackground.color = cardData.cardFaction switch {
-            Card.CardFaction.Undead => Color.darkSalmon,
-            Card.CardFaction.Faint => Color.darkCyan,
-            Card.CardFaction.Neutral => Color.darkGreen,
+        // update matching card background color based on card faction
+        cardFactionBackground.color = _cardData.cardFaction switch {
+            CardData.CardFaction.Undead => Color.darkSalmon,
+            CardData.CardFaction.Faint => Color.darkCyan,
+            CardData.CardFaction.Neutral => Color.darkGreen,
             _ => Color.whiteSmoke,
         };
 
         // update card type image
-        typeImages[(int)cardData.cardType].gameObject.SetActive(true);
+        typeImages[(int)_cardData.cardType].gameObject.SetActive(true);
         
         // update card range image
-        rangeImages[(int)cardData.rangeType].gameObject.SetActive(true);
+        rangeImages[(int)_cardData.rangeType].gameObject.SetActive(true);
 
         //update card image
-        cardArtImage.sprite = cardData.cardArt;
+        cardArtImage.sprite = _cardData.cardArt;
     }
 }

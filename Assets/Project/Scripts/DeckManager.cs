@@ -1,19 +1,19 @@
 using System.Collections.Generic;
-using System.Data.Common;
-using Nav_sprint;
+using Nava_sprint.Cards;
 using UnityEngine;
-using UnityEngine.Categorization;
 
 public class DeckManager : MonoBehaviour
 {
-    public List<Card> allCards = new List<Card>();
+    public List<CardData> allCards = new List<CardData>();
 
-    private int currentIndex = 0;
+    private int _currentIndex = 0;
     
     void Start()
     {
-        Card[] cards = Resources.LoadAll<Card>("Cards");
-
+        var cards = Resources.LoadAll<CardData>("Cards");
+        
+        Debug.Log(cards[1]);
+        
         allCards.AddRange(cards);
 
         HandManager hand = FindAnyObjectByType<HandManager>();
@@ -26,10 +26,10 @@ public class DeckManager : MonoBehaviour
     public void DrawCard(HandManager handManager)
     {
         if (allCards.Count == 0)
-        return;
+            return;
 
-        Card nextCard = allCards [currentIndex];
+        var nextCard = allCards [_currentIndex];
         handManager.AddCardToHand(nextCard);
-        currentIndex = (currentIndex +1 ) % allCards.Count;
+        _currentIndex = (_currentIndex +1 ) % allCards.Count;
     }
 }

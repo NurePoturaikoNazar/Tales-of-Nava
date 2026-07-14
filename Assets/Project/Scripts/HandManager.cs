@@ -1,8 +1,6 @@
 using UnityEngine;
-using Nav_sprint;
+using Nava_sprint.Cards;
 using System.Collections.Generic;
-using System;
-using System.Linq.Expressions;
 
 
 public class HandManager : MonoBehaviour
@@ -11,33 +9,26 @@ public class HandManager : MonoBehaviour
     public float fanSpread = 7f;
     public float cardSpacing = 100f;
     public float verticalSpacing = 100f;
-    public static int maxCardInHand = 6;
+    private const int MaxCardInHand = 6;
 
     public GameObject cardPrefab; // prefab
     public Transform handTransform; // root of hand position
-    public List<GameObject> cardsInHand = new List<GameObject>(); // list of card object in hand
-    void Start()
+    public List<GameObject> cardsInHand; // list of card object in hand
+
+    public void AddCardToHand(CardData cardData)
     {
-    
-    }
+        if (cardsInHand.Count < MaxCardInHand){
+            
+            var newCard = Instantiate(cardPrefab, handTransform.position, Quaternion.identity, handTransform);
+            var cardView = newCard.GetComponent<CardView>();
+            cardView.Initialize(new CardInstance(cardData));
+            cardsInHand.Add(newCard);
 
-    public void AddCardToHand( Card cardData)
-    {
-        if (cardsInHand.Count < maxCardInHand){
-        GameObject newCard = Instantiate(cardPrefab, handTransform.position, Quaternion.identity, handTransform);
-        cardsInHand.Add(newCard);
-
-        newCard.GetComponent<CardView>().cardData = cardData;
-
-        UpdateHandVisuals();
+            UpdateHandVisuals();
         }
     }
 
-    // autoupdate for easy testing
-    void Update()
-    {
-        UpdateHandVisuals();
-    }
+
 
     private void UpdateHandVisuals()
     {

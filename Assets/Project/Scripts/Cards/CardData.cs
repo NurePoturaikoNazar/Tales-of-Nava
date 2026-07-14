@@ -2,12 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Nav_sprint {
+namespace Nava_sprint.Cards {
 
 [CreateAssetMenu (fileName = "New CARD", menuName = "Card")]
-public class Card : ScriptableObject
+public class CardData : ScriptableObject
 {
-
     public Sprite cardArt;
     // ...
     public string cardName; 

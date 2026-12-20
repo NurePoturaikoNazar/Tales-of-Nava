@@ -19,7 +19,6 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
     [SerializeField] private Vector2 cardPlay;
     [SerializeField] private Vector3 playPosition;
     [SerializeField] private GameObject glowEffect;
-    [SerializeField] private GameObject playArrow;
     [SerializeField] private float lerpFactor = 0.1f;
 
     void Awake()
@@ -61,7 +60,6 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
 
         //disable play arrow and glow
         glowEffect.SetActive(false);
-        playArrow.SetActive(false);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -91,19 +89,18 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
     public void OnPointerDown(PointerEventData eventData)
     {
         Debug.Log("Pointer Down" + currentState);
-        if (currentState == 1)
-        {
-            Debug.Log("Start dragging. State 1 => State 2");
-            currentState = 2;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas.GetComponent<RectTransform>(), eventData.position, eventData.pressEventCamera, out _originalLocalPointerPosition);
+        
+        if (currentState != 1) return;
+        
+        Debug.Log("Start dragging. State 1 => State 2");
+        currentState = 2;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas.GetComponent<RectTransform>(), eventData.position, eventData.pressEventCamera, out _originalLocalPointerPosition);
 
-            _originalPanelLocalPositon = _rectTransform.localPosition;
-        }
+        _originalPanelLocalPositon = _rectTransform.localPosition;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        
         Debug.Log("Dragging. State: " + currentState);
 
         if (currentState != 2) return;
@@ -119,7 +116,6 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
             Debug.Log("Above play position. State 2 => State 3");
             
             currentState = 3;
-            playArrow.SetActive(true);
             _rectTransform.localPosition = Vector3.Lerp(_rectTransform.position, playPosition, lerpFactor);
         }
     }
@@ -144,7 +140,6 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
         {
             Debug.Log("Restoring to drag state 3 => 2");
             currentState = 2;
-            playArrow.SetActive(false);
         }
     }
 }

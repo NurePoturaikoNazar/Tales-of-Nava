@@ -1,32 +1,22 @@
+using System;
 using System.Collections.Generic;
 using Nava_sprint.Cards;
 
 
 namespace Nava_sprint.Inventory
 {
-    public enum CardMoveResult
-    {
-        Failed,
-        MovedToInventory,
-        MovedToDeck,
-        DeckFull,
-    }
-    
     public interface IInventoryController
     {
+        event Action OnInventoryChanged;
         // Save
-        void SaveInventory();
-        void SaveDeck();
+        void SaveState(IEnumerable<CardInstance> deckCards, IEnumerable<CardInstance> availableCards);
         
         // Get
-        List<CardInstance> GetInventory();
-        List<CardInstance> GetDeck();
+        IEnumerable<CardInstance> GetAvailableCard();
+        IEnumerable<CardInstance> GetDeck();
 
-        CardMoveResult HandleCardClick(CardInstance card);
-        /*
-        void MoveCardToDeck(CardInstance card);
-        void MoveCardToInventory(CardInstance card);
-        */
+        void WriteDataToFile(List<CardInstance> deckCards, List<CardInstance> availableCards);
+        
     }
     
 }

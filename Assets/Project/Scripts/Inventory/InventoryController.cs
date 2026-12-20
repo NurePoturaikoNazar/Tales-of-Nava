@@ -1,96 +1,87 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using UnityEngine;
 using Nava_sprint.Cards;
+using Newtonsoft.Json;
 
 namespace Nava_sprint.Inventory
 {
     public sealed class InventoryController : IInventoryController
     {
-        private readonly List<CardInstance> _allOwnedCards = new List<CardInstance>();
-        private readonly List<CardInstance> _currentDeck = new List<CardInstance>();
-        
-        private const int MaxDeckSize = 6;
+        public event Action OnInventoryChanged;
+
+        private readonly List<CardInstance> _availableCards = new List<CardInstance>();
+        private readonly List<CardInstance> _deckCards = new List<CardInstance>();
+
+        public const int MaxDeckSize = 6;
 
         public InventoryController()
         {
             LoadTestData();
         }
-        
-        // Saving data
-        public void SaveInventory()
+
+        public IEnumerable<CardInstance> GetAvailableCard()
         {
-            // later
-        }
-        
-        public void SaveDeck()
-        {
-            
+            return _availableCards;
         }
 
-        public List<CardInstance> GetInventory()
+        public IEnumerable<CardInstance> GetDeck()
         {
-            return _allOwnedCards;
-        }
-        
-        public List<CardInstance> GetDeck()
-        {
-            return _currentDeck;
+            return _deckCards;
         }
 
         private void LoadTestData()
         {
             var allCardsInResources = Resources.LoadAll<CardData>("");
-            
+
             foreach (var cardData in allCardsInResources)
             {
-                _allOwnedCards.Add(new CardInstance(cardData));
+                _availableCards.Add(new CardInstance(cardData));
             }
-            
+
             Debug.Log($"Loaded {allCardsInResources.Length} cards");
         }
-        
-        private bool MoveCardToDeck(CardInstance card)
-        {
-            if (card == null) return false;
-            if (_currentDeck.Count >= MaxDeckSize)
-            {
-                Debug.Log($"Deck is already full");
-                return false;
-            }
-            Debug.Log($"{_currentDeck.Count} cards deck");
-            _allOwnedCards.Remove(card);
-            _currentDeck.Add(card);
-            return true;
-        }
 
-        private bool MoveCardToInventory(CardInstance card)
+        public void SaveState(IEnumerable<CardInstance> deckCards, IEnumerable<CardInstance> availableCards)
         {
-            if (card == null) return false;
-            _currentDeck.Remove(card);
-            _allOwnedCards.Add(card);
-            return true;
+            if (deckCards == null || availableCards == null) return;
+
+            _availableCards.Clear();
+            _deckCards.Clear();
+
+            _availableCards.AddRange(availableCards.ToList());
+            _deckCards.AddRange(deckCards.ToList());
+
+            // debug logging
+            Debug.Log($"Saving {_availableCards.Count} cards");
+            Debug.Log($"Saving {_deckCards.Count} cards");
+
+            WriteDataToFile(_deckCards, _availableCards);
+
+            OnInventoryChanged?.Invoke();
         }
         
-        public CardMoveResult HandleCardClick(CardInstance card)
+        public void WriteDataToFile(List<CardInstance> deckCards, List<CardInstance> availableCards)
         {
-            if (_currentDeck.Contains(card))
-            {
-                return MoveCardToInventory(card)
-                    ? CardMoveResult.MovedToInventory
-                    : CardMoveResult.Failed;
-            }
-            if (_allOwnedCards.Contains(card))
-            {
-                return MoveCardToDeck(card)
-                    ? CardMoveResult.MovedToDeck
-                    : CardMoveResult.DeckFull;
-            }
-            Debug.Log($"{_allOwnedCards.Count} cards inventory \n" +
-                      $"{_currentDeck} cards in deck");
-            return CardMoveResult.Failed;
+            var inventoryDto = new InventoryDto();
+            var path = Path.Combine(Application.persistentDataPath,  "inventory.json");
+            
+            inventoryDto.AvailableCardsName = availableCards.Select(card => card.CardName).ToList();
+            inventoryDto.DeckCardsName = deckCards.Select(card => card.CardName).ToList();
+            
+            var json = JsonConvert.SerializeObject(inventoryDto, Formatting.Indented);
+            
+            File.WriteAllText(path, json);
+            
+            Debug.Log(json);
+            
+            Debug.Log($@"Saving
+                {deckCards.Count} cards in deck
+                {availableCards.Count} cards in inventory
+                saved in {path} ");
+
         }
     }
-    
-    
-    
 }

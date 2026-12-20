@@ -214,6 +214,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1521191060}
   - {fileID: 43361373}
   - {fileID: 687349100}
   - {fileID: 345045257}
@@ -630,11 +631,6 @@ Transform:
   - {fileID: 1151224899}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &468036775 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1595800203095991939, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-  m_PrefabInstance: {fileID: 4924264214301483103}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &687349099
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,7 +663,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -300}
+  m_AnchoredPosition: {x: 10000, y: -300}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &945904302
@@ -793,11 +789,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 374589734}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!224 &1178572989 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3337449177029228044, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-  m_PrefabInstance: {fileID: 4924264214301483103}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1190848012
 GameObject:
   m_ObjectHideFlags: 0
@@ -831,11 +822,55 @@ Transform:
   - {fileID: 1285556}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!224 &1879675535 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 4479790800412478974, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-  m_PrefabInstance: {fileID: 4924264214301483103}
+--- !u!1 &1521191059
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1521191060}
+  - component: {fileID: 1521191061}
+  m_Layer: 0
+  m_Name: CardMovement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1521191060
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521191059}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 124.09155, y: -40.24252, z: 8.313098}
+  m_LocalScale: {x: 1.8848168, y: 1.8848168, z: 1.8848168}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1285556}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1521191061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521191059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a22a9fe5d27b0094a8a9700987649adb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardMovement
+  selectScale: 1.1
+  cardPlay: {x: 0, y: 0}
+  playPosition: {x: 0, y: 0, z: 0}
+  glowEffect: {fileID: 0}
+  lerpFactor: 0.1
 --- !u!1001 &4924264214301483103
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -927,54 +962,6 @@ PrefabInstance:
     - target: {fileID: 2174970632496926342, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3945172493063453884, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3945172493063453884, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7691181641678122746, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_Spacing.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7691181641678122746, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_Spacing.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7691181641678122746, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_CellSize.x
-      value: 200
-      objectReference: {fileID: 0}
-    - target: {fileID: 7691181641678122746, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_CellSize.y
-      value: 200
-      objectReference: {fileID: 0}
-    - target: {fileID: 7932072704038401026, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: deckCards
-      value: 
-      objectReference: {fileID: 1178572989}
-    - target: {fileID: 7932072704038401026, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: cardPrefab
-      value: 
-      objectReference: {fileID: 5844115174754858975, guid: c5f86d6d516e83b49860b910dcb1e785, type: 3}
-    - target: {fileID: 7932072704038401026, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: windowRoot
-      value: 
-      objectReference: {fileID: 468036775}
-    - target: {fileID: 7932072704038401026, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: cardInventory
-      value: 
-      objectReference: {fileID: 1879675535}
-    - target: {fileID: 8167127888550794856, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 850
-      objectReference: {fileID: 0}
-    - target: {fileID: 8167127888550794856, guid: 816a05d9c3318d947beb610f30118f38, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 350
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

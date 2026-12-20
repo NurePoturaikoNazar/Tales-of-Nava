@@ -12,9 +12,11 @@ namespace Nava_sprint.Inventory
         private Button _button;
         
         public event Action<InventoryCardView> OnCardClicked;
-        
+        public CardInstance CardInstance { get; set; }
+
         public override void Initialize(CardInstance cardData)
         {
+            CardInstance = cardData;
             base.Initialize(cardData);
 
             _inventoryCardData = cardData.Data;

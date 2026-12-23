@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Nava_sprint.Cards;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using Zenject;
 
 namespace Nava_sprint.Inventory
@@ -17,6 +19,11 @@ namespace Nava_sprint.Inventory
         [SerializeField] private GameObject windowRoot;
         
         [SerializeField] private Button saveButton;
+        [SerializeField] private TextMeshProUGUI saveButtonText;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private TextMeshProUGUI statusText;
+
+        private Action _onSaved;
         
         private IInventoryController _inventoryController;
         
@@ -28,8 +35,19 @@ namespace Nava_sprint.Inventory
             _inventoryController = inventoryController;
         }
         
+        /// onSaved runs after a valid deck is saved, e.g. to start the battle.
+        public void Open(Action onSaved = null)
+        {
+            _onSaved = onSaved;
+            saveButtonText.text = onSaved == null ? "Зберегти" : "До бою";
+            windowRoot.SetActive(true);
+        }
+
+        private void Close() => windowRoot.SetActive(false);
+
         private void OnEnable()
         {
+            closeButton.onClick.AddListener(Close);
             if (saveButton != null) saveButton.onClick.AddListener(HandleSaveButtonClick);
             _inventoryController.OnInventoryChanged += RefreshUI;
             
@@ -38,6 +56,7 @@ namespace Nava_sprint.Inventory
         
         private void OnDisable()
         {
+            closeButton.onClick.RemoveListener(Close);
             if (saveButton != null)saveButton.onClick.RemoveListener(HandleSaveButtonClick);
             _inventoryController.OnInventoryChanged -= RefreshUI;
         }
@@ -59,6 +78,8 @@ namespace Nava_sprint.Inventory
             {
                 CreateCardVisual(cardInstance, deckCards);
             }
+
+            UpdateStatus();
         }
         
         private void CreateCardVisual(CardInstance cardInstance, Transform container)
@@ -82,6 +103,8 @@ namespace Nava_sprint.Inventory
             {
                 clickedCard.transform.SetParent(deckCards, false);
             }
+
+            UpdateStatus();
         }
         
         private void ClearSpawnedCards()
@@ -90,24 +113,36 @@ namespace Nava_sprint.Inventory
             {
                 if (card == null) continue;
                 card.OnCardClicked -= HandleCardClick;
+                // Destroy waits for the end of the frame, so detach to keep old cards out of the count
+                card.transform.SetParent(null, false);
                 Destroy(card.gameObject);
             }
             _spawnedCards.Clear();
         }
 
+        private static List<CardInstance> CardsIn(Transform container) => container
+            .GetComponentsInChildren<InventoryCardView>()
+            .Select(view => view.CardInstance).ToList();
+
+        private void UpdateStatus()
+        {
+            var error = DeckRules.Validate(CardsIn(deckCards).Select(card => card.Data).ToList());
+            statusText.text = error ?? "Колода готова";
+            saveButton.interactable = error == null;
+        }
+
         private void HandleSaveButtonClick()
         {
-            var deckCardsData = deckCards
-                .GetComponentsInChildren<InventoryCardView>()
-                .Select(view => view.CardInstance).ToList();
+            var deckCardsData = CardsIn(deckCards);
             
-            var availableCardsData = cardInventory
-                .GetComponentsInChildren<InventoryCardView>()
-                .Select(view => view.CardInstance).ToList();
+            var availableCardsData = CardsIn(cardInventory);
             
             _inventoryController.SaveState(deckCardsData, availableCardsData);
             
             Debug.Log("Saved");
+
+            Close();
+            _onSaved?.Invoke();
         }
         
     }

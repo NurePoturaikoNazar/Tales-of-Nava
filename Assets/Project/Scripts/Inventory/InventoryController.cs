@@ -15,8 +15,6 @@ namespace Nava_sprint.Inventory
         private readonly List<CardInstance> _availableCards = new List<CardInstance>();
         private readonly List<CardInstance> _deckCards = new List<CardInstance>();
 
-        public const int MaxDeckSize = 6;
-
         public InventoryController()
         {
             LoadTestData();
@@ -34,19 +32,21 @@ namespace Nava_sprint.Inventory
 
         private void LoadTestData()
         {
-            var allCardsInResources = Resources.LoadAll<CardData>("");
+            var allCardsInResources = Resources.LoadAll<CardData>("Cards")
+                .Where(card => card.availableFromStart).ToList();
 
             foreach (var cardData in allCardsInResources)
             {
                 _availableCards.Add(new CardInstance(cardData));
             }
 
-            Debug.Log($"Loaded {allCardsInResources.Length} cards");
+            Debug.Log($"Loaded {allCardsInResources.Count} cards");
         }
 
         public void SaveState(IEnumerable<CardInstance> deckCards, IEnumerable<CardInstance> availableCards)
         {
             if (deckCards == null || availableCards == null) return;
+            if (DeckRules.Validate(deckCards.Select(card => card.Data).ToList()) != null) return;
 
             _availableCards.Clear();
             _deckCards.Clear();

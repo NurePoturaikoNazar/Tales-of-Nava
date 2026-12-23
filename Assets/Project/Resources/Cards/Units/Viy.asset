@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da3c3e53385a0834598f8d535f9951cc, type: 3}
+  m_Name: Viy
+  m_EditorClassIdentifier: Nava_sprint::Nava_sprint.Cards.CardData
+  cardArt: {fileID: 21300000, guid: 00292e38d9f702645a4ba2bb099f3cab, type: 3}
+  cardName: "\u0412\u0456\u0439"
+  cardHealth: 6
+  cardDamage: 5
+  cardManaCost: 7
+  effect: 4
+  effectValue: 0
+  description: "\u041C\u043E\u0436\u0435 \u0430\u0442\u0430\u043A\u0443\u0432\u0430\u0442\u0438
+    \u0431\u0443\u0434\u044C-\u044F\u043A\u0443 \u043B\u0456\u043D\u0456\u044E \u0441\u0443\u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A\u0430."
+  shortDescription: "\u0410\u0442\u0430\u043A\u0443\u0454 \u0431\u0443\u0434\u044C-\u044F\u043A\u0443
+    \u043B\u0456\u043D\u0456\u044E"
+  availableFromStart: 1
+  cardType: 0
+  cardFaction: 0
+  rangeType: 0

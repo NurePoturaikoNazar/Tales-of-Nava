@@ -14,7 +14,13 @@ public class CardData : ScriptableObject
     public int cardDamage;
     public int cardManaCost;
 
-    // something
+    public CardEffect effect;
+    public int effectValue;
+    [TextArea] public string description;
+    public string shortDescription; // printed on the card, the full text is in the tooltip
+
+    // False for cards the player does not own at the start (puzzle reward, cards outside the demo)
+    public bool availableFromStart = true;
 
     public CardType cardType;   // Unit, Building, Support
     public CardFaction cardFaction; // Undead, Faint, Neutral
@@ -34,6 +40,19 @@ public class CardData : ScriptableObject
         Undead,
         Faint,
         Neutral,
+    }
+
+    public enum CardEffect
+    {
+        None,
+        DrawCard,
+        HealWeakestAlly,
+        WeakenEnemyUnit,
+        AttackAnyLine,
+        HealInsteadOfAttack,
+        Heal,
+        BuffAllies,
+        Damage,
     }
 
     public enum RangeType

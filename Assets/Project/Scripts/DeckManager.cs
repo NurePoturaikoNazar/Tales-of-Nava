@@ -29,7 +29,7 @@ public class DeckManager : MonoBehaviour
             return;
 
         var nextCard = allCards [_currentIndex];
-        handManager.AddCardToHand(nextCard);
+        handManager.AddCardToHand(new CardInstance(nextCard));
         _currentIndex = (_currentIndex +1 ) % allCards.Count;
     }
 }

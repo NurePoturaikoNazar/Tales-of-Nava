@@ -12,11 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da3c3e53385a0834598f8d535f9951cc, type: 3}
   m_Name: Priest
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
-  cardArt: {fileID: 0}
-  cardName: Priest
-  cardHealth: 5
-  cardDamage: 3
-  cardManaCost: 4
+  cardArt: {fileID: 21300000, guid: 54383f5996a44ea4999ff52be361e8ec, type: 3}
+  cardName: "\u0421\u0432\u044F\u0449\u0435\u043D\u043D\u0438\u043A"
+  cardHealth: 4
+  cardDamage: 1
+  cardManaCost: 3
+  effect: 2
+  effectValue: 1
+  description: "\u041D\u0430 \u043F\u043E\u0447\u0430\u0442\u043A\u0443 \u0432\u0430\u0448\u043E\u0433\u043E
+    \u0445\u043E\u0434\u0443 \u0432\u0456\u0434\u043D\u043E\u0432\u043B\u044E\u0454
+    1 \u0437\u0434\u043E\u0440\u043E\u0432'\u044F \u043D\u0430\u0439\u0441\u043B\u0430\u0431\u0448\u0456\u0439
+    \u043F\u043E\u0440\u0430\u043D\u0435\u043D\u0456\u0439 \u0441\u043E\u044E\u0437\u043D\u0456\u0439
+    \u043A\u0430\u0440\u0442\u0446\u0456. \u0414\u0430\u043B\u044C\u043D\u0456\u0439
+    \u0431\u0456\u0439: \u0430\u0442\u0430\u043A\u0443\u0454 \u043F\u0435\u0440\u0448\u0443
+    \u0456 \u0434\u0440\u0443\u0433\u0443 \u043B\u0456\u043D\u0456\u0457."
+  shortDescription: "\u0429\u043E\u0445\u043E\u0434\u0443 \u043B\u0456\u043A\u0443\u0454
+    \u0441\u043E\u044E\u0437\u043D\u0438\u043A\u0430 \u043D\u0430 1"
+  availableFromStart: 1
   cardType: 0
   cardFaction: 1
   rangeType: 1

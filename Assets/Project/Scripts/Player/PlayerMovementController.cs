@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 
 namespace Nava_spritnt.Scripts.Player 
@@ -30,6 +30,8 @@ namespace Nava_spritnt.Scripts.Player
             _destination = transform.position;
             _mouseInput.Mouse.MouseClick.performed += _ => MouseClick();
         }
+
+        public void Stop() => _destination = transform.position;
 
         private void MouseClick()
         {

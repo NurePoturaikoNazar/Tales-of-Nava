@@ -1,0 +1,9 @@
+{
+    "name": "Nava_sprint.Tests",
+    "references": ["Nava_sprint", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Zenject"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

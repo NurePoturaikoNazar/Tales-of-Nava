@@ -12,9 +12,13 @@ public class CardInstance
     public CardData.RangeType RangeType => Data.rangeType;
 
     public int CurrentHealth { get; private set; }
-    public int CurrentDamage { get; private set; }
+    public int CurrentDamage => Mathf.Max(0, _damage + _buff);
     public int CurrentManaCost { get; private set; }
     public bool HasAttacked { get; private set; }
+
+    private int _damage;
+    private int _buff;
+    private int _buffTurns;
  
     public bool CanMove => Data.cardType != CardData.CardType.Building;
     public bool IsAlive => CurrentHealth > 0;
@@ -24,7 +28,7 @@ public class CardInstance
         Data = data;
  
         CurrentHealth = data.cardHealth;
-        CurrentDamage = data.cardDamage;
+        _damage = data.cardDamage;
         CurrentManaCost = data.cardManaCost;
         HasAttacked = false;
     }
@@ -42,6 +46,20 @@ public class CardInstance
         CurrentHealth = Mathf.Min(Data.cardHealth, CurrentHealth + amount);
     }
  
+    public void Weaken(int amount) => _damage = Mathf.Max(0, _damage - amount);
+
+    public void Buff(int amount, int turns)
+    {
+        _buff += amount;
+        _buffTurns = turns;
+    }
+
+    // Called when the owner's turn ends
+    public void TickBuff()
+    {
+        if (_buffTurns > 0 && --_buffTurns == 0) _buff = 0;
+    }
+
     public void MarkAsAttacked() => HasAttacked = true;
  
     public void ResetTurnState() => HasAttacked = false;

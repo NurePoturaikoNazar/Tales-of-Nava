@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -14,6 +15,10 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
     private Vector3 originalPosition;
 
 
+
+    /// When set, releasing a dragged card reports the screen point instead of snapping to the play position.
+    public event Action<Vector2> OnDropped;
+    private bool _dragged;
 
     [SerializeField] private float selectScale = 1.1f;
     [SerializeField] private Vector2 cardPlay;
@@ -41,7 +46,9 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
                 HandleDragState();
                 if (!Input.GetMouseButton(0))
                 {
+                    var dropped = _dragged;
                     TransitionToState0();
+                    if (dropped) OnDropped?.Invoke(Input.mousePosition);
                 }
                 break;
             case 3:
@@ -54,11 +61,24 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
     {
         Debug.Log("Using method TransitionToState0. => State 0");
         currentState = 0;
+        _dragged = false;
         _rectTransform.localScale = _originalScale;
         _rectTransform.localRotation = originalRotation;
         _rectTransform.localPosition = originalPosition;
 
         //disable play arrow and glow
+        glowEffect.SetActive(false);
+    }
+
+    public void SetGlow(bool on) => glowEffect.SetActive(on);
+
+    // Moving to another container invalidates the remembered position
+    private void OnTransformParentChanged()
+    {
+        if (_rectTransform == null || currentState == 0) return;
+        currentState = 0;
+        _dragged = false;
+        _rectTransform.localScale = _originalScale;
         glowEffect.SetActive(false);
     }
 
@@ -104,6 +124,13 @@ public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IP
         Debug.Log("Dragging. State: " + currentState);
 
         if (currentState != 2) return;
+        _dragged = true;
+        if (OnDropped != null)
+        {
+            _rectTransform.position = eventData.position;
+            return;
+        }
+
         Vector2 localPointerPosition;
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas.GetComponent<RectTransform>(), eventData.position, eventData.pressEventCamera, out localPointerPosition))
         {

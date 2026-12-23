@@ -12,11 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da3c3e53385a0834598f8d535f9951cc, type: 3}
   m_Name: Leshi
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
-  cardArt: {fileID: 0}
-  cardName: Leshi
-  cardHealth: 3
-  cardDamage: 4
-  cardManaCost: 6
+  cardArt: {fileID: 21300000, guid: 975f4e3d87adf874bb24e678feeebac1, type: 3}
+  cardName: "\u041B\u0456\u0441\u043E\u0432\u0438\u043A"
+  cardHealth: 7
+  cardDamage: 2
+  cardManaCost: 5
+  effect: 0
+  effectValue: 0
+  description: "\u0411\u043B\u0438\u0436\u043D\u0456\u0439 \u0431\u0456\u0439: \u0430\u0442\u0430\u043A\u0443\u0454
+    \u043B\u0438\u0448\u0435 \u043F\u0435\u0440\u0448\u0443 \u043B\u0456\u043D\u0456\u044E."
+  shortDescription: 
+  availableFromStart: 1
   cardType: 0
   cardFaction: 0
   rangeType: 0

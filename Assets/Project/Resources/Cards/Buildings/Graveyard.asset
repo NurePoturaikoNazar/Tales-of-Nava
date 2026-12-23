@@ -17,6 +17,10 @@ MonoBehaviour:
   cardHealth: 5
   cardDamage: 0
   cardManaCost: 6
+  effect: 0
+  effectValue: 0
+  description: 
+  availableFromStart: 0
   cardType: 1
   cardFaction: 0
   rangeType: 1

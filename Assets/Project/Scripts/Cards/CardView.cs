@@ -9,6 +9,7 @@ using System;
 
 public class CardView : MonoBehaviour
 {
+    private CardInstance _card;
     private CardData _cardData;
 
     [SerializeField] private Image cardArtImage;
@@ -19,6 +20,8 @@ public class CardView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI cardManaCostText;
     [SerializeField] private Image [] typeImages;
     [SerializeField] private Image [] rangeImages; //bool
+    [SerializeField] private TextMeshProUGUI cardDescriptionText;
+    [SerializeField] private GameObject [] hiddenForSupport; // attack, health, range
     
     public virtual void Initialize(CardInstance cardData)
     {
@@ -27,6 +30,7 @@ public class CardView : MonoBehaviour
             return;
         }
 
+        _card = cardData;
         _cardData = cardData.Data;
         UpdateCardView();
     }
@@ -35,11 +39,13 @@ public class CardView : MonoBehaviour
         
         // update card stats
         cardNameText.text = _cardData.cardName;
-        cardHealthText.text = _cardData.cardHealth.ToString();
-        cardDamageText.text = _cardData.cardDamage.ToString();
-        cardManaCostText.text = _cardData.cardManaCost.ToString();
+        cardHealthText.text = _card.CurrentHealth.ToString();
+        cardDamageText.text = _card.CurrentDamage.ToString();
+        cardManaCostText.text = _card.CurrentManaCost.ToString();
+        cardDescriptionText.text = _cardData.shortDescription;
+        foreach (var part in hiddenForSupport) part.SetActive(_cardData.cardType != CardData.CardType.Support);
 
-        // update matching card background color based on card faction
+        // faction color shows only while the card has no art
         cardFactionBackground.color = _cardData.cardFaction switch {
             CardData.CardFaction.Undead => Color.darkSalmon,
             CardData.CardFaction.Faint => Color.darkCyan,
@@ -55,5 +61,6 @@ public class CardView : MonoBehaviour
 
         //update card image
         cardArtImage.sprite = _cardData.cardArt;
+        cardArtImage.enabled = _cardData.cardArt != null;
     }
 }

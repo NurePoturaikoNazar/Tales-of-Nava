@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Church
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: f07260ef0e493c5489520319d53b207c, type: 3}
+  artFocus: 0.42
   cardName: "\u0426\u0435\u0440\u043A\u0432\u0430"
   cardHealth: 6
   cardDamage: 0

@@ -54,10 +54,10 @@ public class CardView : MonoBehaviour
         };
 
         // update card type image
-        typeImages[(int)_cardData.cardType].gameObject.SetActive(true);
+        for (var i = 0; i < typeImages.Length; i++) typeImages[i].gameObject.SetActive(i == (int)_cardData.cardType);
         
         // update card range image
-        rangeImages[(int)_cardData.rangeType].gameObject.SetActive(true);
+        for (var i = 0; i < rangeImages.Length; i++) rangeImages[i].gameObject.SetActive(i == (int)_cardData.rangeType);
 
         //update card image
         cardArtImage.sprite = _cardData.cardArt;

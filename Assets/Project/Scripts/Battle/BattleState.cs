@@ -25,6 +25,15 @@ namespace Nava_sprint.Battle
         public IEnumerable<CardInstance> Board => Front.Concat(Back);
         public List<CardInstance> Cards(Line line) => line == Line.Front ? Front : Back;
         public bool HasRoom(Line line) => Cards(line).Count < BattleState.MaxLineSize;
+
+        /// slot null means any free place, the middle ones first. The place matters only for the look.
+        internal void Place(CardInstance card, Line line, int? slot)
+        {
+            card.Slot = slot ?? new[] { 2, 1, 3, 0, 4 }.First(i => IsFree(line, i));
+            Cards(line).Add(card);
+        }
+
+        internal bool IsFree(Line line, int slot) => Cards(line).All(c => c.Slot != slot);
     }
 
     /// Rules of one battle. Every action returns null on success or the reason it was refused.
@@ -37,6 +46,8 @@ namespace Nava_sprint.Battle
         public const int StartHand = 5;
         public const int MaxHand = 8;
         public const int MaxLineSize = 5;
+        public const string NotEnoughMana = "Недостатньо мани";
+        private const string SlotTaken = "Це місце вже зайняте";
         private const int ActionCost = 1;
         private const int BuffTurns = 2;
 
@@ -48,6 +59,10 @@ namespace Nava_sprint.Battle
         public BattleSide Opponent => Current == Player ? Enemy : Player;
         public BattleSide Winner { get; private set; }
 
+        // For animations: raised right after the action, before the caller redraws the field
+        public event Action<CardInstance, CardInstance> Attacked;
+        public event Action<CardInstance> SupportPlayed;
+
         public BattleState(IEnumerable<CardData> playerDeck, IEnumerable<CardData> enemyDeck, Random random)
         {
             _random = random;
@@ -58,11 +73,11 @@ namespace Nava_sprint.Battle
         }
 
         /// target is needed only by cards that affect one card; null means the own hero for healing.
-        public string PlayCard(CardInstance card, Line line, CardInstance target = null)
+        public string PlayCard(CardInstance card, Line line, CardInstance target = null, int? slot = null)
         {
             if (Winner != null) return "Бій завершено";
             if (!Current.Hand.Contains(card)) return "Цієї картки немає на руці";
-            if (card.CurrentManaCost > Current.Mana) return "Недостатньо мани";
+            if (card.CurrentManaCost > Current.Mana) return NotEnoughMana;
 
             var value = card.Data.effectValue;
             if (card.CardType == CardData.CardType.Support)
@@ -89,16 +104,18 @@ namespace Nava_sprint.Battle
             else
             {
                 if (!Current.HasRoom(line)) return "На лінії немає місця";
+                if (slot is int place && !Current.IsFree(line, place)) return SlotTaken;
                 if (NeedsUnitTarget(card))
                 {
                     if (!Opponent.Board.Contains(target) || !IsUnit(target)) return "Оберіть ворожого юніта";
                     target.Weaken(value);
                 }
-                Current.Cards(line).Add(card);
+                Current.Place(card, line, slot);
             }
 
             Current.Mana -= card.CurrentManaCost;
             Current.Hand.Remove(card);
+            if (card.CardType == CardData.CardType.Support) SupportPlayed?.Invoke(card);
 
             if (card.Data.effect == CardData.CardEffect.DrawCard)
                 for (var i = 0; i < value && Current.Hand.Count < MaxHand; i++) Draw(Current);
@@ -110,19 +127,20 @@ namespace Nava_sprint.Battle
         public bool NeedsUnitTarget(CardInstance card) =>
             card.Data.effect == CardData.CardEffect.WeakenEnemyUnit && Opponent.Board.Any(IsUnit);
 
-        public string MoveUnit(CardInstance card, Line line)
+        public string MoveUnit(CardInstance card, Line line, int? slot = null)
         {
             if (Winner != null) return "Бій завершено";
             if (!Current.Board.Contains(card)) return "Оберіть свою картку";
             if (!card.CanMove) return "Будівлі не можуть рухатись";
             if (Current.Cards(line).Contains(card)) return "Юніт уже на цій лінії";
             if (!Current.HasRoom(line)) return "На лінії немає місця";
-            if (Current.Mana < ActionCost) return "Недостатньо мани";
+            if (slot is int place && !Current.IsFree(line, place)) return SlotTaken;
+            if (Current.Mana < ActionCost) return NotEnoughMana;
 
             Current.Mana -= ActionCost;
             Current.Front.Remove(card);
             Current.Back.Remove(card);
-            Current.Cards(line).Add(card);
+            Current.Place(card, line, slot);
             return null;
         }
 
@@ -148,6 +166,7 @@ namespace Nava_sprint.Battle
             {
                 Damage(target, attacker.CurrentDamage);
             }
+            Attacked?.Invoke(attacker, target);
             return null;
         }
 
@@ -156,7 +175,7 @@ namespace Nava_sprint.Battle
             if (Winner != null) return "Бій завершено";
             if (!Current.Board.Contains(attacker)) return "Оберіть свою картку";
             if (attacker.HasAttacked) return "Ця картка вже діяла цього ходу";
-            if (Current.Mana < ActionCost) return "Недостатньо мани";
+            if (Current.Mana < ActionCost) return NotEnoughMana;
 
             if (Heals(attacker))
                 return target == null || Current.Board.Contains(target) ? null : "Оберіть союзну картку або героя";

@@ -1,172 +1,102 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class CardMovement : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler
+/// Moves a card to its resting pose, lifts it on hover and lets the player drag it.
+public class CardMovement : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    
-    private RectTransform _rectTransform;
-    private Canvas _canvas;
-    private Vector2 _originalLocalPointerPosition;
-    private Vector3 _originalPanelLocalPositon;
-    private Vector3 _originalScale;
-    private int currentState = 0;
-    private Quaternion originalRotation;
-    private Vector3 originalPosition;
-
-
-
-    /// When set, releasing a dragged card reports the screen point instead of snapping to the play position.
+    /// Releasing a dragged card reports the screen point.
     public event Action<Vector2> OnDropped;
-    private bool _dragged;
 
-    [SerializeField] private float selectScale = 1.1f;
-    [SerializeField] private Vector2 cardPlay;
-    [SerializeField] private Vector3 playPosition;
+    [SerializeField] private float hoverScale = 1.3f;
+    [SerializeField] private float hoverLift = 60f;
     [SerializeField] private GameObject glowEffect;
-    [SerializeField] private float lerpFactor = 0.1f;
 
-    void Awake()
+    private Vector3 _position;
+    private float _angle;
+    private float _scale = 1f;
+    private int _sibling;
+    private bool _hovered;
+    private bool _dragged;
+    private bool _selected;
+
+    public void SetGlow(bool on)
     {
-        _rectTransform = GetComponent<RectTransform>();
-        _canvas = GetComponentInParent<Canvas>();
-        _originalScale = _rectTransform.localScale;
-        originalRotation = _rectTransform.localRotation;
-        originalPosition = _rectTransform.localPosition;
+        _selected = on;
+        UpdateGlow();
     }
 
-    void Update()
+    public void MoveTo(Vector3 localPosition, float angle, float scale, float duration = 0.35f)
     {
-        switch (currentState)
-        {
-            case 1:
-                HandleHoverState();
-                break;
-            case 2:
-                HandleDragState();
-                if (!Input.GetMouseButton(0))
-                {
-                    var dropped = _dragged;
-                    TransitionToState0();
-                    if (dropped) OnDropped?.Invoke(Input.mousePosition);
-                }
-                break;
-            case 3:
-                HandlePlayState();
-                break;
-        }
+        _position = localPosition;
+        _angle = angle;
+        _scale = scale;
+        _sibling = transform.GetSiblingIndex();
+        Settle(duration);
     }
 
-    private void TransitionToState0()
+    public void Shake()
     {
-        Debug.Log("Using method TransitionToState0. => State 0");
-        currentState = 0;
-        _dragged = false;
-        _rectTransform.localScale = _originalScale;
-        _rectTransform.localRotation = originalRotation;
-        _rectTransform.localPosition = originalPosition;
-
-        //disable play arrow and glow
-        glowEffect.SetActive(false);
+        transform.DOKill();
+        transform.DOShakePosition(0.3f, new Vector3(12f, 0f), 25).SetLink(gameObject).OnComplete(() => Settle(0.15f));
     }
 
-    public void SetGlow(bool on) => glowEffect.SetActive(on);
-
-    // Moving to another container invalidates the remembered position
-    private void OnTransformParentChanged()
+    private void Settle(float duration)
     {
-        if (_rectTransform == null || currentState == 0) return;
-        currentState = 0;
-        _dragged = false;
-        _rectTransform.localScale = _originalScale;
-        glowEffect.SetActive(false);
+        if (_dragged) return;
+        transform.DOKill();
+        transform.DOLocalMove(_hovered ? _position + Vector3.up * hoverLift : _position, duration).SetEase(Ease.OutCubic).SetLink(gameObject);
+        transform.DOLocalRotate(new Vector3(0, 0, _hovered ? 0 : _angle), duration).SetLink(gameObject);
+        transform.DOScale(_hovered ? _scale * hoverScale : _scale, duration).SetEase(Ease.OutCubic).SetLink(gameObject);
+    }
+
+    private void UpdateGlow() => glowEffect.SetActive(_selected || _hovered);
+
+    // Cards on the field do not use hover and drag
+    private void OnDisable()
+    {
+        _hovered = _dragged = false;
+        UpdateGlow();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        Debug.Log("Pointer Entered");
-        if (currentState == 0)
-        {
-            originalPosition = _rectTransform.localPosition;
-            originalRotation = _rectTransform.localRotation;
-            _originalScale = _rectTransform.localScale;
-
-            Debug.Log("Pointer Entered. State 0 => State 1");
-            currentState = 1;
-        }
+        if (_dragged) return;
+        _hovered = true;
+        _sibling = transform.GetSiblingIndex();
+        transform.SetAsLastSibling();
+        UpdateGlow();
+        Settle(0.15f);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        Debug.Log("Pointer Exit. State: " + currentState);
-        if (currentState == 1)
-        {
-            Debug.Log("Pointer Exit. State 1 => State 0");
-            TransitionToState0();
-        }
+        // Closing the scene also sends this event, and a new tween then would outlive the scene
+        if (!_hovered || _dragged || !gameObject.scene.isLoaded) return;
+        _hovered = false;
+        transform.SetSiblingIndex(_sibling);
+        UpdateGlow();
+        Settle(0.15f);
     }
 
-    public void OnPointerDown(PointerEventData eventData)
+    public void OnBeginDrag(PointerEventData eventData)
     {
-        Debug.Log("Pointer Down" + currentState);
-        
-        if (currentState != 1) return;
-        
-        Debug.Log("Start dragging. State 1 => State 2");
-        currentState = 2;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas.GetComponent<RectTransform>(), eventData.position, eventData.pressEventCamera, out _originalLocalPointerPosition);
-
-        _originalPanelLocalPositon = _rectTransform.localPosition;
-    }
-
-    public void OnDrag(PointerEventData eventData)
-    {
-        Debug.Log("Dragging. State: " + currentState);
-
-        if (currentState != 2) return;
         _dragged = true;
-        if (OnDropped != null)
-        {
-            _rectTransform.position = eventData.position;
-            return;
-        }
-
-        Vector2 localPointerPosition;
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas.GetComponent<RectTransform>(), eventData.position, eventData.pressEventCamera, out localPointerPosition))
-        {
-            _rectTransform.position = Vector3.Lerp(_rectTransform.position, Input.mousePosition, lerpFactor);
-            
-            Debug.Log("Card Pos: " + _rectTransform.localPosition);
-
-            if (!(_rectTransform.localPosition.y > cardPlay.y)) return;
-            
-            Debug.Log("Above play position. State 2 => State 3");
-            
-            currentState = 3;
-            _rectTransform.localPosition = Vector3.Lerp(_rectTransform.position, playPosition, lerpFactor);
-        }
+        transform.DOKill();
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one * _scale;
     }
 
-    private void HandleHoverState()
-    {
-        glowEffect.SetActive(true);
-        _rectTransform.localScale = _originalScale * selectScale;
-    }
+    public void OnDrag(PointerEventData eventData) => transform.position = eventData.position;
 
-    private void HandleDragState()
+    public void OnEndDrag(PointerEventData eventData)
     {
-        _rectTransform.localRotation = Quaternion.identity;
-    }
-
-    private void HandlePlayState()
-    {
-        _rectTransform.localPosition = playPosition;
-        _rectTransform.localRotation = Quaternion.identity;
-
-        if (Input.mousePosition.y < cardPlay.y)
-        {
-            Debug.Log("Restoring to drag state 3 => 2");
-            currentState = 2;
-        }
+        if (!_dragged) return;
+        _dragged = _hovered = false;
+        transform.SetSiblingIndex(_sibling);
+        UpdateGlow();
+        Settle(0.25f);
+        OnDropped?.Invoke(eventData.position);
     }
 }

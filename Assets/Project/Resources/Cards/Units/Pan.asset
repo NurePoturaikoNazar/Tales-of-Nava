@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Pan
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: 569fa1a2cee13fb4c88e5fa4193d4cb9, type: 3}
+  artFocus: 0.33
   cardName: "\u041F\u0430\u043D"
   cardHealth: 5
   cardDamage: 3

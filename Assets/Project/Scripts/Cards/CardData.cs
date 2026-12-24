@@ -8,6 +8,7 @@ namespace Nava_sprint.Cards {
 public class CardData : ScriptableObject
 {
     public Sprite cardArt;
+    [Range(0, 1)] public float artFocus = 0.35f; // height of the face, from the top, for the strip in the deck list
     // ...
     public string cardName; 
     public int cardHealth;

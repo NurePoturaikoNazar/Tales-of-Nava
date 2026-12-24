@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Tower
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: c22e52bc43ec4a147bf03a56660e4183, type: 3}
+  artFocus: 0.37
   cardName: "\u0411\u0430\u0448\u0442\u0430 \u043B\u0443\u0447\u043D\u0438\u043A\u0456\u0432"
   cardHealth: 5
   cardDamage: 1

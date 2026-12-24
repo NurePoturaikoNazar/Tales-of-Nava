@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Renegade
   m_EditorClassIdentifier: Nava_sprint::Nava_sprint.Cards.CardData
   cardArt: {fileID: 21300000, guid: e3e0f14ba27931041ad1645e602060c0, type: 3}
+  artFocus: 0.3
   cardName: "\u0412\u0456\u0434\u0441\u0442\u0443\u043F\u043D\u0438\u043A"
   cardHealth: 1
   cardDamage: 3

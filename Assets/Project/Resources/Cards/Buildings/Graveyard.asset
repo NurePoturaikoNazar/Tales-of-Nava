@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Graveyard
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 0}
+  artFocus: 0.35
   cardName: Graveyard
   cardHealth: 5
   cardDamage: 0
@@ -20,6 +21,7 @@ MonoBehaviour:
   effect: 0
   effectValue: 0
   description: 
+  shortDescription: 
   availableFromStart: 0
   cardType: 1
   cardFaction: 0

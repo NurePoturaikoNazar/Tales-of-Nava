@@ -15,15 +15,10 @@ public class HandManager : MonoBehaviour
     public Transform handTransform; // root of hand position
     public List<GameObject> cardsInHand; // list of card object in hand
 
-    public void Clear()
+    /// from is where the card flies from, the center of the hand by default.
+    public InventoryCardView AddCardToHand(CardInstance card, Transform from = null)
     {
-        foreach (var card in cardsInHand) Destroy(card);
-        cardsInHand.Clear();
-    }
-
-    public InventoryCardView AddCardToHand(CardInstance card)
-    {
-        var newCard = Instantiate(cardPrefab, handTransform.position, Quaternion.identity, handTransform);
+        var newCard = Instantiate(cardPrefab, (from ? from : handTransform).position, Quaternion.identity, handTransform);
         var cardView = newCard.GetComponent<InventoryCardView>();
         cardView.Initialize(card);
         cardsInHand.Add(newCard);
@@ -32,33 +27,21 @@ public class HandManager : MonoBehaviour
         return cardView;
     }
 
-
+    public void Remove(GameObject card)
+    {
+        if (cardsInHand.Remove(card)) UpdateHandVisuals();
+    }
 
     private void UpdateHandVisuals()
     {
-        int cardCount = cardsInHand.Count;
-        
-        // if only one card in hand place correctly
-        if (cardCount == 1)
+        var center = (cardsInHand.Count - 1) / 2f;
+        for (var i = 0; i < cardsInHand.Count; i++)
         {
-            cardsInHand[0].transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-            cardsInHand[0].transform.localPosition = new Vector3(0f, 0f, 0f);
-            return;
-        }
-
-        for (int i = 0; i < cardCount; i++)
-        {
-            float rotationAngle = (fanSpread * (i - (cardCount - 1) / 2f));
-            cardsInHand[i].transform.localRotation = Quaternion.Euler(0f, 0f, rotationAngle);
-
-            float horizontalOffset = (cardSpacing * (i - (cardCount - 1) / 2f));
-
-            float normalizePosition = (2f * i / (cardCount - 1) - 1f);
-
-            float verticalOffset = verticalSpacing *  ( 1 * normalizePosition * normalizePosition);
-
-            // final card position set
-            cardsInHand[i].transform.localPosition = new Vector3(horizontalOffset, verticalOffset, 0f);
+            var offset = i - center;
+            var normalized = center > 0 ? offset / center : 0f;
+            cardsInHand[i].transform.SetSiblingIndex(i);
+            cardsInHand[i].GetComponent<CardMovement>().MoveTo(
+                new Vector3(cardSpacing * offset, verticalSpacing * normalized * normalized), fanSpread * offset, 1f);
         }
     }
 }

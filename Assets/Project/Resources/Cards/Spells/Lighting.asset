@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Lighting
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: cf2f1e95df2d13e4d9ae1cfa294f0987, type: 3}
+  artFocus: 0.36
   cardName: "\u0411\u043B\u0438\u0441\u043A\u0430\u0432\u043A\u0430"
   cardHealth: 0
   cardDamage: 0

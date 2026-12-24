@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Viy
   m_EditorClassIdentifier: Nava_sprint::Nava_sprint.Cards.CardData
   cardArt: {fileID: 21300000, guid: 00292e38d9f702645a4ba2bb099f3cab, type: 3}
+  artFocus: 0.42
   cardName: "\u0412\u0456\u0439"
   cardHealth: 6
   cardDamage: 5

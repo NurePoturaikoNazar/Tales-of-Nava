@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Mavka
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: f556501fec17c60438cc0a820094016a, type: 3}
+  artFocus: 0.35
   cardName: "\u041C\u0430\u0432\u043A\u0430"
   cardHealth: 3
   cardDamage: 2

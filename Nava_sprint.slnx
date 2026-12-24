@@ -2,6 +2,7 @@
   <Project Path="Zenject.csproj" />
   <Project Path="Zenject-Editor.csproj" />
   <Project Path="Nava_sprint.csproj" />
+  <Project Path="DOTween.Modules.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Nava_sprint.Tests.csproj" />
   <Project Path="Assembly-CSharp.csproj" />

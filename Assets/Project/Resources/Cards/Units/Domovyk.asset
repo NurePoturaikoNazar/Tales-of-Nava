@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Domovyk
   m_EditorClassIdentifier: Nava_sprint::Nava_sprint.Cards.CardData
   cardArt: {fileID: 21300000, guid: f6c080f8ec679e2479acef6a549a1df7, type: 3}
+  artFocus: 0.38
   cardName: "\u0414\u043E\u043C\u043E\u0432\u0438\u043A"
   cardHealth: 3
   cardDamage: 1

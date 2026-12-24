@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Cannon
   m_EditorClassIdentifier: Nava_sprint::Nava_sprint.Cards.CardData
   cardArt: {fileID: 21300000, guid: 21e949cb232853a49b2703bbc1303385, type: 3}
+  artFocus: 0.53
   cardName: "\u0413\u0430\u0440\u043C\u0430\u0442\u0430"
   cardHealth: 6
   cardDamage: 3

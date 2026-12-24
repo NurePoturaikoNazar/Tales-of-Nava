@@ -15,6 +15,7 @@ public class CardInstance
     public int CurrentDamage => Mathf.Max(0, _damage + _buff);
     public int CurrentManaCost { get; private set; }
     public bool HasAttacked { get; private set; }
+    public int Slot { get; internal set; } // place on the line, 0-4
 
     private int _damage;
     private int _buff;

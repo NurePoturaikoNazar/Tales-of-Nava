@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Leshi
   m_EditorClassIdentifier: Assembly-CSharp::Nav_sprint.Card
   cardArt: {fileID: 21300000, guid: 975f4e3d87adf874bb24e678feeebac1, type: 3}
+  artFocus: 0.36
   cardName: "\u041B\u0456\u0441\u043E\u0432\u0438\u043A"
   cardHealth: 7
   cardDamage: 2

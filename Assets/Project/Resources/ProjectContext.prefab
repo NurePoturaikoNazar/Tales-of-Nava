@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8789219d48d41558f5cf7dcb20dc2d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Nava_sprint.Inventory.InventoryControllerInstaller
+  toastPrefab: {fileID: 5035796303760103921, guid: 142eb8c6d13796b44b19fc3d8e4149a4, type: 3}
 --- !u!1 &8591099831900258604
 GameObject:
   m_ObjectHideFlags: 0

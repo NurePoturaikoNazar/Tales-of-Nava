@@ -66,11 +66,10 @@ namespace Nava_sprint.Tests
         }
 
         [Test]
-        public void PlayerStartsWith14CardsWithoutHeal()
+        public void PlayerStartsWithAll15Cards()
         {
             var start = Resources.LoadAll<CardData>("Cards").Where(c => c.availableFromStart).ToList();
-            Assert.AreEqual(14, start.Count);
-            Assert.IsFalse(start.Any(c => c.cardName == "Зцілення"));
+            Assert.AreEqual(15, start.Count);
         }
 
         [Test]
@@ -81,6 +80,31 @@ namespace Nava_sprint.Tests
             Refused(DeckRules.Validate(units.Take(11).ToList()));
             Refused(DeckRules.Validate(units.Take(8).Concat(Enumerable.Repeat(Find("Гармата"), 4)).ToList()));
             Refused(DeckRules.Validate(units.Take(8).Concat(Enumerable.Repeat(Find("Блискавка"), 4)).ToList()));
+        }
+
+        [Test]
+        public void CardThatBreaksDeckRulesCannotBeAdded()
+        {
+            var units = Enumerable.Repeat(Find("Селянин"), 12).ToList();
+            Ok(DeckRules.CheckAdd(units.Take(11).ToList(), Find("Гармата")));
+            Refused(DeckRules.CheckAdd(units, Find("Пан")));
+            Refused(DeckRules.CheckAdd(Enumerable.Repeat(Find("Гармата"), 3).ToList(), Find("Гармата")));
+            Refused(DeckRules.CheckAdd(Enumerable.Repeat(Find("Блискавка"), 3).ToList(), Find("Блискавка")));
+        }
+
+        [Test]
+        public void PlayerChoosesFreePlaceOnLine()
+        {
+            var battle = Empty(10);
+            var pan = Put(battle.Player.Hand, "Пан");
+            var villager = Put(battle.Player.Hand, "Селянин");
+            Ok(battle.PlayCard(pan, Line.Front, slot: 4));
+            Refused(battle.PlayCard(villager, Line.Front, slot: 4));
+            Assert.AreEqual(6, battle.Player.Mana);
+            Ok(battle.PlayCard(villager, Line.Back, slot: 4));
+            Refused(battle.MoveUnit(villager, Line.Front, 4));
+            Ok(battle.MoveUnit(villager, Line.Front));
+            Assert.AreEqual((4, 2), (pan.Slot, villager.Slot), "without a choice the middle place is taken");
         }
 
         [Test]
@@ -329,6 +353,8 @@ namespace Nava_sprint.Tests
                     Assert.LessOrEqual(side.Hand.Count, BattleState.MaxHand);
                     Assert.LessOrEqual(side.Front.Count, BattleState.MaxLineSize);
                     Assert.LessOrEqual(side.Back.Count, BattleState.MaxLineSize);
+                    CollectionAssert.AllItemsAreUnique(side.Front.Select(c => c.Slot));
+                    CollectionAssert.AllItemsAreUnique(side.Back.Select(c => c.Slot));
                 }
                 battle.EndTurn();
             }

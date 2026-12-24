@@ -15,6 +15,7 @@ namespace Nava_sprint.World
     {
         // Must be unique: beaten enemies are remembered by name
         [SerializeField] private string enemyName;
+        [SerializeField] private Sprite portrait;
         [SerializeField] private float talkDistance = 2.5f;
         [SerializeField] private Color highlight = Color.yellow;
         [SerializeField] private PlayerMovementController player;
@@ -59,6 +60,7 @@ namespace Nava_sprint.World
         private void StartBattle()
         {
             _session.EnemyName = enemyName;
+            _session.EnemyPortrait = portrait;
             SceneManager.LoadScene("Battle");
         }
     }

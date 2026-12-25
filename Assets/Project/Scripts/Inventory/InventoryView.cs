@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
+using Nava_sprint.Audio;
 using Nava_sprint.Cards;
 using Nava_sprint.UI;
 using UnityEngine;
@@ -71,6 +72,7 @@ namespace Nava_sprint.Inventory
             saveButton.onClick.AddListener(HandleSaveButtonClick);
             RefreshUI();
 
+            Sounds.Play(Sfx.Shuffle);
             window.alpha = 0;
             window.DOFade(1, 0.25f).SetLink(gameObject);
         }
@@ -96,6 +98,7 @@ namespace Nava_sprint.Inventory
                 view.Initialize(card);
                 view.OnCardClicked += HandleCardClick;
                 view.OnCardHovered += Highlight;
+                view.OnCardHovered += _ => Sounds.Play(Sfx.CardHover);
                 view.GetComponent<CardMovement>().enabled = false;
                 _cards[card] = view;
             }
@@ -136,6 +139,7 @@ namespace Nava_sprint.Inventory
             }
 
             _deck.Add(card);
+            Sounds.Play(Sfx.CardPlace);
             UpdateDeck();
             Fly(view, view.transform.position, 1f, _rows[card].transform.position, 0.2f);
         }
@@ -145,6 +149,7 @@ namespace Nava_sprint.Inventory
             var view = _cards[card];
             Fly(view, _rows[card].transform.position, 0.2f, view.transform.position, 1f);
             _deck.Remove(card);
+            Sounds.Play(Sfx.CardSlide);
             UpdateDeck();
         }
 
@@ -167,6 +172,7 @@ namespace Nava_sprint.Inventory
         private void Refuse(string reason, Transform source)
         {
             _toast.Show(reason);
+            Sounds.Play(Sfx.Refuse);
             source.DOComplete();
             source.DOPunchRotation(new Vector3(0, 0, 5), 0.35f, 14).SetLink(source.gameObject);
             countText.transform.DOComplete();
@@ -235,6 +241,7 @@ namespace Nava_sprint.Inventory
             }
 
             _inventoryController.SaveState(_deck.ToList(), _cards.Keys.Except(_deck).ToList());
+            Sounds.Play(Sfx.Button);
             Close();
             if (_onSaved == null) _toast.Show("Колоду збережено");
             else _onSaved();

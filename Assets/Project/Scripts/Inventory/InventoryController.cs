@@ -18,7 +18,25 @@ namespace Nava_sprint.Inventory
         public InventoryController()
         {
             LoadTestData();
+#if UNITY_EDITOR
+            RestoreDeck();
+#endif
         }
+
+#if UNITY_EDITOR
+        // Between Play Mode runs the deck lives until the editor is closed
+        private const string EditorDeckKey = "Nava_sprint.Deck";
+
+        private void RestoreDeck()
+        {
+            var names = UnityEditor.SessionState.GetString(EditorDeckKey, "").Split('\n');
+            var deck = _availableCards.Where(card => names.Contains(card.CardName)).ToList();
+            if (DeckRules.Validate(deck.Select(card => card.Data).ToList()) != null) return;
+
+            _deckCards.AddRange(deck);
+            _availableCards.RemoveAll(deck.Contains);
+        }
+#endif
 
         public IEnumerable<CardInstance> GetAvailableCard()
         {
@@ -43,6 +61,12 @@ namespace Nava_sprint.Inventory
             Debug.Log($"Loaded {allCardsInResources.Count} cards");
         }
 
+        public void AddCard(CardData card)
+        {
+            _availableCards.Add(new CardInstance(card));
+            OnInventoryChanged?.Invoke();
+        }
+
         public void SaveState(IEnumerable<CardInstance> deckCards, IEnumerable<CardInstance> availableCards)
         {
             if (deckCards == null || availableCards == null) return;
@@ -59,6 +83,9 @@ namespace Nava_sprint.Inventory
             Debug.Log($"Saving {_deckCards.Count} cards");
 
             WriteDataToFile(_deckCards, _availableCards);
+#if UNITY_EDITOR
+            UnityEditor.SessionState.SetString(EditorDeckKey, string.Join("\n", _deckCards.Select(card => card.CardName)));
+#endif
 
             OnInventoryChanged?.Invoke();
         }

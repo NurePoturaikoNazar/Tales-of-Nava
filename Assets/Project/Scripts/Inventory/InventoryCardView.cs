@@ -24,6 +24,7 @@ namespace Nava_sprint.Inventory
         public event Action<InventoryCardView> OnCardClicked;
         public event Action<InventoryCardView> OnCardHovered;
         public CardInstance CardInstance { get; set; }
+        public bool HasTooltip { get; set; } = true;
 
         public override void Initialize(CardInstance cardData)
         {
@@ -44,7 +45,7 @@ namespace Nava_sprint.Inventory
         public void OnPointerEnter(PointerEventData eventData)
         {
             OnCardHovered?.Invoke(this);
-            if (string.IsNullOrEmpty(_inventoryCardData.description)) return;
+            if (!HasTooltip || string.IsNullOrEmpty(_inventoryCardData.description)) return;
 
             tooltipText.text = $"<b>{_inventoryCardData.cardName}</b>\n{_inventoryCardData.description}";
             tooltip.gameObject.SetActive(true);

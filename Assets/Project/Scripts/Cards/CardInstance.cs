@@ -61,6 +61,8 @@ public class CardInstance
         if (_buffTurns > 0 && --_buffTurns == 0) _buff = 0;
     }
 
+    internal CardInstance Clone() => (CardInstance)MemberwiseClone();
+
     public void MarkAsAttacked() => HasAttacked = true;
  
     public void ResetTurnState() => HasAttacked = false;

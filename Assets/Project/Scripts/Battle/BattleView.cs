@@ -2,12 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
+using Nava_sprint.Audio;
 using Nava_sprint.Cards;
 using Nava_sprint.Inventory;
 using Nava_sprint.UI;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Zenject;
 
@@ -67,6 +67,7 @@ namespace Nava_sprint.Battle
         [SerializeField] private Button deckButton;
         [SerializeField] private Button worldButton;
         [SerializeField] private InventoryView deckWindow;
+        [SerializeField] private BattleHints hints;
 
         private readonly Dictionary<CardInstance, InventoryCardView> _views = new Dictionary<CardInstance, InventoryCardView>();
         // What is on screen now: the difference with the battle becomes flying numbers
@@ -74,14 +75,12 @@ namespace Nava_sprint.Battle
         private int _shownPlayerHealth = BattleState.MaxHeroHealth;
         private int _shownEnemyHealth = BattleState.MaxHeroHealth;
 
+        private readonly System.Random _random = new System.Random();
         private IInventoryController _inventory;
         private BattleSession _session;
         private Toast _toast;
         private BattleState _battle;
         private CardInstance _selected;
-        private Line _pendingLine;
-        private int _pendingSlot;
-        private bool _choosingUnitToWeaken;
         private float _timeLeft = TurnSeconds;
         private bool _busy;
         private (CardInstance attacker, CardInstance target)? _attack;
@@ -112,51 +111,62 @@ namespace Nava_sprint.Battle
             discardButton.onClick.AddListener(Discard);
             retryButton.onClick.AddListener(Restart);
             deckButton.onClick.AddListener(() => deckWindow.Open(Restart));
-            worldButton.onClick.AddListener(() => SceneManager.LoadScene("MainGame"));
+            worldButton.onClick.AddListener(() => Loader.Load(Loader.World, false));
             resultWindow.SetActive(false);
             endTurnButton.interactable = discardButton.interactable = false;
 
             enemyNameText.text = _session.EnemyName;
             if (_session.EnemyPortrait != null) enemyPortrait.sprite = _session.EnemyPortrait;
 
-            var deck = _inventory.GetDeck().Select(card => card.Data).ToList();
-            if (DeckRules.Validate(deck) != null)
+            if (_session.Battle == null)
             {
-                // Only when the Battle scene is opened directly: the world always asks for a deck first
-                deckWindow.Open(Restart);
-                return;
-            }
+                var deck = _inventory.GetDeck().Select(card => card.Data).ToList();
+                if (DeckRules.Validate(deck) != null)
+                {
+                    // Only when the Battle scene is opened directly: the world always asks for a deck first
+                    deckWindow.Open(Restart);
+                    return;
+                }
 
-            // The opponent mirrors the player's deck
-            _battle = new BattleState(deck, deck, new System.Random());
+                // The opponent mirrors the player's deck
+                _session.Battle = new BattleState(deck, deck, _random);
+            }
+            _battle = _session.Battle;
+            _shownPlayerHealth = _battle.Player.HeroHealth;
+            _shownEnemyHealth = _battle.Enemy.HeroHealth;
             _battle.Attacked += (attacker, target) => _attack = (attacker, target);
             _battle.SupportPlayed += card => _support = card;
-            StartCoroutine(StartPlayerTurn());
+            Sounds.SetInside(true);
+            Sounds.Play(Sfx.Shuffle);
+            StartCoroutine(PlayersTurn ? StartPlayerTurn() : EnemyTurn());
         }
 
         private void Update()
         {
             if (!PlayersTurn) return;
             var before = Mathf.CeilToInt(_timeLeft);
-            if (!_busy) _timeLeft = Mathf.Max(0, _timeLeft - Time.deltaTime);
+            if (!_busy && !hints.IsOpen) _timeLeft = Mathf.Max(0, _timeLeft - Time.deltaTime);
             var seconds = Mathf.CeilToInt(_timeLeft);
             var hurry = _timeLeft <= HurrySeconds;
             timerText.text = seconds.ToString();
             timerText.color = hurry ? Red : Cream;
             timerRing.color = hurry ? Red : Color.white;
             timerRing.fillAmount = _timeLeft / TurnSeconds;
-            if (hurry && seconds < before) Punch(timerText.transform);
+            if (hurry && seconds < before)
+            {
+                Punch(timerText.transform);
+                Sounds.Play(Sfx.Tick);
+            }
             if (_timeLeft <= 0) EndPlayerTurn();
         }
 
-        private static void Restart() => SceneManager.LoadScene("Battle");
+        private static void Restart() => Loader.Load(Loader.Battle, false);
 
         // ---------- input ----------
 
         private void Select(CardInstance card)
         {
             _selected = _selected == card ? null : card;
-            _choosingUnitToWeaken = false;
             _toast.Hide();
             UpdateSelection();
         }
@@ -164,7 +174,8 @@ namespace Nava_sprint.Battle
         private void ClickCard(InventoryCardView view)
         {
             if (!CanAct) return;
-            if (_battle.Player.Hand.Contains(view.CardInstance)) Select(view.CardInstance);
+            if (_battle.Weakener != null) ChooseUnitToWeaken(view.CardInstance);
+            else if (_battle.Player.Hand.Contains(view.CardInstance)) Select(view.CardInstance);
             else ClickBoardCard(view.CardInstance);
         }
 
@@ -179,14 +190,6 @@ namespace Nava_sprint.Battle
             else if (_selected.Data.effect == CardData.CardEffect.Heal)
             {
                 _toast.Show("Оберіть союзну картку або героя", true);
-            }
-            else if (_battle.NeedsUnitTarget(_selected) && _selected.CurrentManaCost <= _battle.Player.Mana &&
-                     _battle.Player.HasRoom(line))
-            {
-                _pendingLine = line;
-                _pendingSlot = slot;
-                _choosingUnitToWeaken = true;
-                _toast.Show("Оберіть ворожого юніта, якому зменшити атаку", true);
             }
             else
             {
@@ -206,8 +209,7 @@ namespace Nava_sprint.Battle
             {
                 var targeted = _selected.Data.effect == CardData.CardEffect.Heal ||
                                _selected.Data.effect == CardData.CardEffect.Damage;
-                if (_choosingUnitToWeaken) Act(_battle.PlayCard(_selected, _pendingLine, card, _pendingSlot));
-                else if (targeted) Act(_battle.PlayCard(_selected, Line.Front, card));
+                if (targeted) Act(_battle.PlayCard(_selected, Line.Front, card));
                 else if (own) ClickSlot(_battle.Player.Front.Contains(card) ? Line.Front : Line.Back, card.Slot);
             }
             else if (own && !BattleState.Heals(_selected))
@@ -236,7 +238,7 @@ namespace Nava_sprint.Battle
 
         private void DropHandCard(CardInstance card, Vector2 point)
         {
-            if (!CanAct || !_battle.Player.Hand.Contains(card)) return;
+            if (!CanAct || _battle.Weakener != null || !_battle.Player.Hand.Contains(card)) return;
             if (_selected != card) Select(card);
 
             bool Over(Component c) => RectTransformUtility.RectangleContainsScreenPoint((RectTransform)c.transform, point);
@@ -249,9 +251,25 @@ namespace Nava_sprint.Battle
             else if (back >= 0) ClickSlot(Line.Back, back);
         }
 
+        // The weakening card is already on the field, nothing else can be done until its victim is chosen
+        private void ChooseUnitToWeaken(CardInstance card)
+        {
+            if (_battle.ChooseUnitToWeaken(card) != null)
+            {
+                Sounds.Play(Sfx.Refuse);
+                _views[card].GetComponent<CardMovement>().Shake();
+                return;
+            }
+            Sounds.Play(Sfx.Magic);
+            ClearSelection();
+            StartCoroutine(AfterPlayerAction());
+        }
+
         private void Discard()
         {
-            if (CanAct && _selected != null) Act(_battle.DiscardCard(_selected));
+            if (!CanAct || _selected == null) return;
+            Sounds.Play(Sfx.CardDiscard);
+            Act(_battle.DiscardCard(_selected));
         }
 
         private void Act(string refusal)
@@ -259,6 +277,7 @@ namespace Nava_sprint.Battle
             if (refusal != null)
             {
                 _toast.Show(refusal);
+                Sounds.Play(Sfx.Refuse);
                 _views[_selected].GetComponent<CardMovement>().Shake();
                 if (refusal == BattleState.NotEnoughMana) FlashMana();
                 return;
@@ -271,7 +290,7 @@ namespace Nava_sprint.Battle
         private void ClearSelection()
         {
             _selected = null;
-            _choosingUnitToWeaken = false;
+            hints.Close();
             _toast.Hide();
             UpdateSelection();
         }
@@ -311,7 +330,7 @@ namespace Nava_sprint.Battle
             timerRing.fillAmount = 0;
             yield return Present();
             yield return new WaitForSeconds(EnemyStepSeconds);
-            while (EnemyAi.Step(_battle))
+            while (EnemyAi.Step(_battle, AiStyle.Of(_session.EnemyCharacter), _random))
             {
                 yield return Present();
                 yield return new WaitForSeconds(EnemyStepSeconds);
@@ -327,6 +346,7 @@ namespace Nava_sprint.Battle
         private void Announce(string text)
         {
             turnText.text = text;
+            Sounds.Play(Sfx.Turn);
             Punch(turnText.transform);
             _toast.Show(text);
         }
@@ -359,6 +379,7 @@ namespace Nava_sprint.Battle
                 var view = hand.AddCardToHand(card, deckPile);
                 Register(view);
                 view.GetComponent<CardMovement>().OnDropped += point => DropHandCard(card, point);
+                Sounds.Play(Sfx.CardDraw);
                 yield return new WaitForSeconds(DrawSeconds);
             }
             deckCountText.text = _battle.Player.Deck.Count.ToString();
@@ -367,6 +388,8 @@ namespace Nava_sprint.Battle
             _busy = false;
             endTurnButton.interactable = PlayersTurn;
             if (_battle.Winner != null) StartCoroutine(ShowResult());
+            else if (_battle.Weakener != null) _toast.Show(BattleState.ChooseUnit, true);
+            else if (PlayersTurn) hints.Check(_battle);
         }
 
         private void Register(InventoryCardView view)
@@ -397,6 +420,8 @@ namespace Nava_sprint.Battle
                 var slot = slotAt(card.Slot);
                 if (view.transform.parent == slot) continue;
 
+                var movedOnField = !view.GetComponent<CardMovement>().enabled;
+                Sounds.Play(movedOnField ? Sfx.CardSlide : Sfx.CardPlace);
                 var movement = view.GetComponent<CardMovement>();
                 hand.Remove(view.gameObject);
                 movement.enabled = false;
@@ -412,6 +437,7 @@ namespace Nava_sprint.Battle
             view.UpdateCardView();
             var place = view.transform.position;
             if (card.CurrentHealth != health) Popup(place, card.CurrentHealth - health, "");
+            if (card.CurrentHealth > health) Sounds.Play(Sfx.Heal);
             if (card.CurrentDamage != damage) Popup(place, card.CurrentDamage - damage, " до атаки");
             if (card.CurrentHealth < health) view.GetComponent<CardMovement>().Shake();
             _shown[card] = (card.CurrentHealth, card.CurrentDamage);
@@ -424,6 +450,7 @@ namespace Nava_sprint.Battle
             {
                 var view = _views[card];
                 if (card.CurrentHealth < _shown[card].health) Popup(view.transform.position, card.CurrentHealth - _shown[card].health, "");
+                if (!card.IsAlive) Sounds.Play(Sfx.Destroyed);
                 Forget(card, effects);
                 Vanish(view, card.IsAlive ? deckPile.position : view.transform.position, 0.3f);
             }
@@ -456,6 +483,7 @@ namespace Nava_sprint.Battle
         {
             var view = ViewOf(card);
             Forget(card, effects);
+            Sounds.Play(Sfx.Magic);
             yield return DOTween.Sequence().SetLink(view.gameObject)
                 .Append(view.transform.DOLocalMove(Vector3.zero, 0.35f).SetEase(Ease.OutCubic))
                 .Join(view.transform.DOLocalRotate(Vector3.zero, 0.35f))
@@ -477,6 +505,7 @@ namespace Nava_sprint.Battle
                 .Append(view.DOMove(Vector3.LerpUnclamped(view.position, goal, -0.08f), 0.12f).SetEase(Ease.OutQuad))
                 .Append(view.DOMove(Vector3.Lerp(view.position, goal, 0.75f), 0.16f).SetEase(Ease.InQuad))
                 .WaitForCompletion();
+            if (!BattleState.Heals(attacker)) Sounds.Play(target != null ? Sfx.Hit : Sfx.HitHero);
             view.SetParent(slot, true);
             view.GetComponent<CardMovement>().MoveTo(Vector3.zero, 0, BoardScale, 0.3f);
         }
@@ -486,6 +515,7 @@ namespace Nava_sprint.Battle
             text.text = health.ToString();
             if (health == shown) return;
             Popup(hero.position, health - shown, "");
+            if (health > shown) Sounds.Play(Sfx.Heal);
             Punch(text.transform.parent);
             if (health < shown)
             {
@@ -553,17 +583,21 @@ namespace Nava_sprint.Battle
 
         private void UpdateSelection()
         {
-            foreach (var pair in _views) pair.Value.GetComponent<CardMovement>().SetGlow(pair.Key == _selected);
+            foreach (var pair in _views)
+                pair.Value.GetComponent<CardMovement>().SetGlow(pair.Key == _selected || _battle.Weakener != null && _battle.CanBeWeakened(pair.Key));
             discardButton.interactable = PlayersTurn && _selected != null && _battle.Player.Hand.Contains(_selected);
         }
 
         private IEnumerator ShowResult()
         {
             var won = _battle.Winner == _battle.Player;
-            if (won) _session.Defeated.Add(_session.EnemyName);
+            _session.LastBattleWon = won;
+            _session.Battle = null;
+            _session.HintsOff = true;
             turnText.text = "Бій завершено";
             yield return new WaitForSeconds(1f);
 
+            Sounds.Play(won ? Sfx.Victory : Sfx.Defeat);
             resultText.text = won ? "Перемога!" : "Поразка";
             resultText.color = won ? Gold : Red;
             retryButton.gameObject.SetActive(!won);

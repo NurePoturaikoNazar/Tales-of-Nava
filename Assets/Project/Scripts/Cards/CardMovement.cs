@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Nava_sprint.Audio;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -64,6 +65,7 @@ public class CardMovement : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     {
         if (_dragged) return;
         _hovered = true;
+        Sounds.Play(Sfx.CardHover);
         _sibling = transform.GetSiblingIndex();
         transform.SetAsLastSibling();
         UpdateGlow();
@@ -83,6 +85,7 @@ public class CardMovement : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public void OnBeginDrag(PointerEventData eventData)
     {
         _dragged = true;
+        Sounds.Play(Sfx.CardPick);
         transform.DOKill();
         transform.localRotation = Quaternion.identity;
         transform.localScale = Vector3.one * _scale;

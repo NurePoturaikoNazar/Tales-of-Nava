@@ -1,4 +1,4 @@
 {
     "name": "Nava_sprint",
-    "references": ["Zenject", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI", "DOTween.Modules"]
+    "references": ["Zenject", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI", "DOTween.Modules", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"]
 }

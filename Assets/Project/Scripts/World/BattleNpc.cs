@@ -1,67 +1,95 @@
+using DG.Tweening;
 using Nava_sprint.Battle;
+using Nava_sprint.Dialogue;
 using Nava_sprint.Inventory;
+using Nava_sprint.UI;
 using Nava_spritnt.Scripts.Player;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using Zenject;
 
 namespace Nava_sprint.World
 {
-    /// Right click: the hero walks up, chooses a deck and starts the battle.
-    [RequireComponent(typeof(Collider), typeof(Renderer))]
-    public class BattleNpc : MonoBehaviour
+    /// Right click: the hero walks up and talks, the talk can lead to a battle.
+    public class BattleNpc : Approachable
     {
-        // Must be unique: beaten enemies are remembered by name
+        // Must be unique: the battle result finds its opponent by name
         [SerializeField] private string enemyName;
         [SerializeField] private Sprite portrait;
-        [SerializeField] private float talkDistance = 2.5f;
-        [SerializeField] private Color highlight = Color.yellow;
-        [SerializeField] private PlayerMovementController player;
+        [SerializeField] private AiCharacter character;
         [SerializeField] private InventoryView deckWindow;
 
+        [Header("Conversation")]
+        [SerializeField] private DialogueData dialogue;
+        [SerializeField] private DialogueView dialogueView;
+        [SerializeField] private CameraFollow cameraFollow;
+        [SerializeField] private Transform shot; // the close camera
+        [SerializeField] private TalkCandle candle;
+        [SerializeField] private string[] gestures; // animator states
+        [SerializeField] private float turnTime = 0.6f;
+
         private BattleSession _session;
-        private Collider _collider;
-        private Material _material;
-        private Color _normalColor;
-        private bool _approaching;
+        private Animator _animator;
+        private Quaternion _rotation;
+        private int _gesture;
+
+        protected override Renderer[] Highlighted => new[] { GetComponentInChildren<Renderer>() };
 
         [Inject]
         public void Construct(BattleSession session) => _session = session;
 
-        private void Start()
+        protected override void Start()
         {
-            _collider = GetComponent<Collider>();
-            _material = GetComponent<Renderer>().material;
-            _normalColor = _material.color;
-            if (_session.Defeated.Contains(enemyName)) gameObject.SetActive(false);
+            base.Start();
+            _animator = GetComponent<Animator>();
+            _animator.Play("Idle", 0, Random.value); // the guests must not breathe in step
+            _rotation = transform.rotation;
+
+            // Everybody has something to say after a battle
+            if (_session.LastBattleWon is not { } won || _session.EnemyName != enemyName) return;
+            _session.LastBattleWon = null;
+            Talk(won ? DialogueData.Won : DialogueData.Lost);
         }
 
-        private void Update()
+        private void Update() => WaitForHero();
+
+        protected override void Interact()
         {
-            var mouse = Mouse.current;
-            if (mouse == null || deckWindow.gameObject.activeSelf) return;
+            var known = !_session.UsedAnswers.Add(enemyName);
+            var praises = _session.PuzzleSolved && dialogue.Has(DialogueData.Solved) && _session.UsedAnswers.Add(enemyName + "/" + DialogueData.Solved);
+            Talk(praises ? DialogueData.Solved : known ? DialogueData.Again : DialogueData.First);
+        }
 
-            var hovered = !EventSystem.current.IsPointerOverGameObject() &&
-                          _collider.Raycast(Camera.main.ScreenPointToRay(mouse.position.ReadValue()), out _, 100f);
-            _material.color = hovered ? highlight : _normalColor;
-            if (mouse.rightButton.wasPressedThisFrame) _approaching = hovered;
+        private void Talk(string firstLine)
+        {
+            var toCamera = shot.position - transform.position;
+            toCamera.y = 0;
+            transform.DOKill();
+            transform.DORotateQuaternion(Quaternion.LookRotation(toCamera), turnTime).SetLink(gameObject);
+            SetHighlight(false);
+            cameraFollow.Focus(shot, toCamera.magnitude);
+            dialogueView.Open(dialogue, firstLine, candle, Speak, EndTalk);
+        }
 
-            var offset = player.transform.position - transform.position;
-            offset.y = 0;
-            if (!_approaching || offset.magnitude > talkDistance) return;
+        private void Speak(bool speaking)
+        {
+            // Never the same gesture twice in a row
+            if (speaking) _gesture = (_gesture + Random.Range(1, gestures.Length)) % gestures.Length;
+            _animator.CrossFadeInFixedTime(speaking ? gestures[_gesture] : "Idle", 0.35f);
+        }
 
-            _approaching = false;
-            player.Stop();
-            deckWindow.Open(StartBattle);
+        private void EndTalk(bool battle)
+        {
+            cameraFollow.Release();
+            transform.DORotateQuaternion(_rotation, turnTime).SetLink(gameObject);
+            if (battle) deckWindow.Open(StartBattle);
         }
 
         private void StartBattle()
         {
             _session.EnemyName = enemyName;
             _session.EnemyPortrait = portrait;
-            SceneManager.LoadScene("Battle");
+            _session.EnemyCharacter = character;
+            Loader.Load(Loader.Battle, true);
         }
     }
 }

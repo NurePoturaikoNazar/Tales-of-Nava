@@ -16,7 +16,7 @@ MonoBehaviour:
   artFocus: 0.53
   cardName: "\u0413\u0430\u0440\u043C\u0430\u0442\u0430"
   cardHealth: 6
-  cardDamage: 3
+  cardDamage: 5
   cardManaCost: 5
   effect: 0
   effectValue: 0

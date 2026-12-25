@@ -11,6 +11,8 @@ namespace Nava_sprint.Inventory
         // Save
         void SaveState(IEnumerable<CardInstance> deckCards, IEnumerable<CardInstance> availableCards);
         
+        void AddCard(CardData card);
+
         // Get
         IEnumerable<CardInstance> GetAvailableCard();
         IEnumerable<CardInstance> GetDeck();

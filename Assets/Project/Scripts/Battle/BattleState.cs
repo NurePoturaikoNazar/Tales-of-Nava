@@ -33,6 +33,15 @@ namespace Nava_sprint.Battle
             Cards(line).Add(card);
         }
 
+        internal BattleSide Clone(bool withHand)
+        {
+            var copy = new BattleSide { HeroHealth = HeroHealth, Mana = Mana };
+            if (withHand) copy.Hand.AddRange(Hand.Select(c => c.Clone()));
+            copy.Front.AddRange(Front.Select(c => c.Clone()));
+            copy.Back.AddRange(Back.Select(c => c.Clone()));
+            return copy;
+        }
+
         internal bool IsFree(Line line, int slot) => Cards(line).All(c => c.Slot != slot);
     }
 
@@ -47,6 +56,7 @@ namespace Nava_sprint.Battle
         public const int MaxHand = 8;
         public const int MaxLineSize = 5;
         public const string NotEnoughMana = "Недостатньо мани";
+        public const string ChooseUnit = "Оберіть ворожого юніта, якому зменшити атаку";
         private const string SlotTaken = "Це місце вже зайняте";
         private const int ActionCost = 1;
         private const int BuffTurns = 2;
@@ -58,6 +68,9 @@ namespace Nava_sprint.Battle
         public BattleSide Current { get; private set; }
         public BattleSide Opponent => Current == Player ? Enemy : Player;
         public BattleSide Winner { get; private set; }
+
+        /// The played card that waits for ChooseUnitToWeaken. The effect is lost when the turn ends.
+        public CardInstance Weakener { get; private set; }
 
         // For animations: raised right after the action, before the caller redraws the field
         public event Action<CardInstance, CardInstance> Attacked;
@@ -71,6 +84,18 @@ namespace Nava_sprint.Battle
             Current = Player;
             StartTurn();
         }
+
+        private BattleState(BattleState other)
+        {
+            _random = new Random(0);
+            Player = other.Player.Clone(other.Current == other.Player);
+            Enemy = other.Enemy.Clone(other.Current == other.Enemy);
+            Current = other.Current == other.Player ? Player : Enemy;
+            Winner = other.Winner == null ? null : other.Winner == other.Player ? Player : Enemy;
+        }
+
+        /// A copy to try actions on, without what the current side cannot know: the decks and the other hand.
+        internal BattleState CloneForPlanning() => new BattleState(this);
 
         /// target is needed only by cards that affect one card; null means the own hero for healing.
         public string PlayCard(CardInstance card, Line line, CardInstance target = null, int? slot = null)
@@ -107,8 +132,9 @@ namespace Nava_sprint.Battle
                 if (slot is int place && !Current.IsFree(line, place)) return SlotTaken;
                 if (NeedsUnitTarget(card))
                 {
-                    if (!Opponent.Board.Contains(target) || !IsUnit(target)) return "Оберіть ворожого юніта";
-                    target.Weaken(value);
+                    if (target != null && !CanBeWeakened(target)) return ChooseUnit;
+                    if (target != null) target.Weaken(value);
+                    else Weakener = card;
                 }
                 Current.Place(card, line, slot);
             }
@@ -126,6 +152,16 @@ namespace Nava_sprint.Battle
         /// True when the card weakens a unit on entry and there is a unit to choose.
         public bool NeedsUnitTarget(CardInstance card) =>
             card.Data.effect == CardData.CardEffect.WeakenEnemyUnit && Opponent.Board.Any(IsUnit);
+
+        public bool CanBeWeakened(CardInstance card) => Opponent.Board.Contains(card) && IsUnit(card);
+
+        public string ChooseUnitToWeaken(CardInstance target)
+        {
+            if (Weakener == null || !CanBeWeakened(target)) return ChooseUnit;
+            target.Weaken(Weakener.Data.effectValue);
+            Weakener = null;
+            return null;
+        }
 
         public string MoveUnit(CardInstance card, Line line, int? slot = null)
         {
@@ -204,6 +240,7 @@ namespace Nava_sprint.Battle
         public void EndTurn()
         {
             if (Winner != null) return;
+            Weakener = null;
             foreach (var card in Current.Board) card.TickBuff();
             Current = Opponent;
             StartTurn();
@@ -213,7 +250,7 @@ namespace Nava_sprint.Battle
         public bool HasActions()
         {
             if (Winner != null) return false;
-            if (Current.Hand.Count >= MaxHand || Current.Hand.Any(CanPlay)) return true;
+            if (Weakener != null || Current.Hand.Count >= MaxHand || Current.Hand.Any(CanPlay)) return true;
             if (Current.Mana < ActionCost) return false;
             return Current.Front.Any(c => c.CanMove && Current.HasRoom(Line.Back)) ||
                    Current.Back.Any(c => c.CanMove && Current.HasRoom(Line.Front)) ||
